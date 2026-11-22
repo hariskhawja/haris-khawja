@@ -1,3 +1,74 @@
+/* Monte Carlo artwork inherits the order-book terminal's surface and type. */
+.risk-terminal .book-title {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.risk-chart {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.risk-grid {
+  fill: none;
+  stroke: #f2f0ec09;
+  stroke-width: 1;
+}
+.risk-axis {
+  fill: none;
+  stroke: #92969d55;
+}
+.risk-path {
+  fill: none;
+  stroke: #b9c1cb;
+  stroke-opacity: 0.14;
+  stroke-width: 0.8;
+}
+.risk-path-accent {
+  stroke: #c7ab78;
+  stroke-opacity: 0.75;
+  stroke-width: 1.1;
+}
+.risk-origin {
+  fill: #f2f0ec;
+}
+.risk-chart text {
+  fill: #92969d;
+  font: 9px 'DM Sans', sans-serif;
+  letter-spacing: 0.06em;
+}
+.risk-fan {
+  animation: risk-scenarios 9s linear infinite;
+  animation-play-state: paused;
+}
+@keyframes risk-scenarios {
+  0%, 3% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+  10% {
+    clip-path: inset(0 98% 0 0);
+    opacity: 1;
+  }
+  74%, 84% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  96% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+  100% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .risk-fan { animation: none; }
+}
+
 /* Exact site palette; gold is reserved for primary actions and active states. */
 .tag,
 .skill-chip {

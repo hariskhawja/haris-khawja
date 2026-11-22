@@ -168,7 +168,7 @@ function renderProjectCard(project) {
             View project ${arrowIcon()}
           </button>
           ${project.art === 'market' ? '<button class="replay-control" data-replay-toggle aria-pressed="false">Pause replay</button>' : ''}
-          ${['runes', 'whiteboard'].includes(project.art) ? `<button class="scene-control" data-scene-toggle="${escapeHtml(project.art)}" aria-label="Pause ${escapeHtml(project.title)} animation" aria-pressed="false">Pause animation</button>` : ''}
+          ${['runes', 'whiteboard', 'risk'].includes(project.art) ? `<button class="scene-control" data-scene-toggle="${escapeHtml(project.art)}" aria-label="Pause ${escapeHtml(project.title)} animation" aria-pressed="false">Pause animation</button>` : ''}
           ${getSafeUrl(project.github) ? `<a class="project-repository" href="${escapeHtml(getSafeUrl(project.github))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(project.title)} on GitHub" title="GitHub">${githubIcon()}</a>` : ''}
         </div>
       </div>

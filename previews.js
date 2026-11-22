@@ -183,7 +183,38 @@
     </div>`;
   }
 
+  // Seeded decorative paths: repeatable artwork, not output from the risk engine.
+  function riskPreview() {
+    let seed = 1937;
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const paths = Array.from({ length: 112 }, (_, index) => {
+      let value = 0;
+      const points = ['M24 102'];
+      for (let step = 1; step <= 64; step++) {
+        value += (random() - 0.5) * 4.4 + (index / 111 - 0.5) * 0.78;
+        const y = 102 - 79 * Math.tanh(value / 34);
+        points.push(`L${(24 + step * 4.75).toFixed(2)} ${y.toFixed(2)}`);
+      }
+      return `<path d="${points.join(' ')}" class="risk-path${index % 19 === 0 ? ' risk-path-accent' : ''}"/>`;
+    }).join('');
+    return `<div class="book-terminal risk-terminal" data-preview-motion data-scene="risk">
+      <div class="book-title"><span>RISK RECON / SCENARIOS</span><span>MONTE CARLO</span></div>
+      <svg class="risk-chart" viewBox="0 0 352 210" aria-hidden="true">
+        <path class="risk-grid" d="M24 30H328M24 66H328M24 102H328M24 138H328M24 174H328M100 24V180M176 24V180M252 24V180M328 24V180"/>
+        <path class="risk-axis" d="M24 24V180H328"/>
+        <g class="risk-fan">${paths}</g>
+        <circle class="risk-origin" cx="24" cy="102" r="3"/>
+        <text x="24" y="202">START</text><text x="328" y="202" text-anchor="end">TIME HORIZON</text>
+      </svg>
+      <div class="book-caption">Illustrative paths</div>
+    </div>`;
+  }
+
   const displays = {
+    risk: riskPreview,
     market: () => `<div class="book-terminal" data-order-book>
       <div class="book-title"><span>QMM / ORDER BOOK</span><span>REPLAY DEMO</span></div>
       <div class="book-columns"><span>Price</span><span>Size</span><span>Total</span></div>

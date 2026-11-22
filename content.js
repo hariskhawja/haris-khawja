@@ -226,6 +226,39 @@ window.portfolio = {
       real: true,
     },
     {
+      id: 'risk-recon',
+      title: 'Risk Recon',
+      types: ['Systems', 'AI/ML', 'Data', 'Finance'],
+      art: 'risk',
+      status: 'In progress',
+      description:
+        'A multithreaded C++20 portfolio risk engine exploring Monte Carlo simulation, machine learning, and high-throughput numerical computing.',
+      tags: ['C++20', 'Python', 'Monte Carlo', 'Multithreading', 'scikit-learn', 'CMake'],
+      details:
+        'An in-progress portfolio risk research engine using historical market data to model returns, volatility, and correlations. The goal is to estimate Value at Risk (VaR) and Conditional Value at Risk (CVaR / Expected Shortfall) across large sets of simulated portfolio outcomes. Source code is local for now.',
+      sections: [
+        {
+          title: 'Risk modeling',
+          text: 'Using Yahoo Finance equity and ETF data to investigate correlated Monte Carlo scenarios, with historical backtesting planned against realized portfolio losses.',
+        },
+        {
+          title: 'Machine learning research',
+          text: 'Investigating whether Python-trained volatility and covariance forecasts improve risk estimates compared with classical historical estimators, with integration into the C++ simulation pipeline.',
+        },
+        {
+          title: 'Performance engineering',
+          text: 'Focusing on simulation throughput through multithreading, thread-local random-number generation, cache-aware layouts, and SIMD vectorization. Planned Google Benchmark measurements compare sequential and parallel execution, scaling, latency, and numerical consistency; no speedup results are claimed yet.',
+        },
+        {
+          title: 'About the preview',
+          text: 'The animated scenario fan is an illustrative Monte Carlo visualization, not measured engine output or a live risk forecast.',
+        },
+      ],
+      github: '',
+      live: '',
+      real: true,
+    },
+    {
       id: 'letscook',
       title: 'LetsCook',
       types: ['Full-Stack'],
