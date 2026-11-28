@@ -790,7 +790,7 @@ dialog {
   }
 }
 
-/* Resume is available in one click; PDF links retain native viewer controls. */
+/* Hero actions and document labels. */
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -801,41 +801,6 @@ dialog {
 .hero-actions .primary-link {
   margin-top: 0;
   padding-block: 10px;
-}
-.resume-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  padding: 13px 21px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: var(--bg);
-  font-size: 14px;
-  font-weight: 500;
-  transition: background 0.2s;
-}
-.resume-button:hover {
-  background: #d6bd91;
-}
-.resume-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px 24px;
-  flex-basis: 100%;
-}
-.resume-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  color: var(--secondary);
-  font-size: 12px;
-  border-bottom: 1px solid var(--line);
-}
-.resume-links a:hover {
-  color: var(--text);
-  border-color: var(--accent);
 }
 .file-type {
   font-size: 10px;
@@ -866,11 +831,6 @@ dialog {
   }
   .hero-actions {
     gap: 18px;
-  }
-  .resume-links {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 3px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2260,7 +2220,7 @@ dialog {
   height: 22px;
 }
 
-/* Both resume entry points expose the same two PDF choices. */
+/* Header layering and mobile navigation dropdown. */
 .header {
   position: relative;
   z-index: 8;
@@ -2269,10 +2229,10 @@ dialog {
   position: relative;
   z-index: 2;
 }
-.resume-picker {
+.navigation-picker {
   position: relative;
 }
-.resume-picker > summary {
+.navigation-picker > summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2282,10 +2242,10 @@ dialog {
   min-height: 44px;
   border-radius: 6px;
 }
-.resume-picker > summary::-webkit-details-marker {
+.navigation-picker > summary::-webkit-details-marker {
   display: none;
 }
-.resume-picker > summary::after {
+.navigation-picker > summary::after {
   content: '';
   width: 5px;
   height: 5px;
@@ -2294,74 +2254,12 @@ dialog {
   transform: translateY(-2px) rotate(45deg);
   transition: transform 180ms;
 }
-.resume-picker[open] {
+.navigation-picker[open] {
   z-index: 12;
 }
-.resume-picker[open] > summary::after {
+.navigation-picker[open] > summary::after {
   transform: translateY(1px) rotate(225deg);
 }
-.header-resumes > summary {
-  font-size: 13px;
-}
-.resume-menu {
-  position: absolute;
-  z-index: 12;
-  top: calc(100% + 9px);
-  left: 0;
-  width: 252px;
-  max-width: calc(100vw - 40px);
-  padding: 5px;
-  background: #17191cf5;
-  border: 1px solid #f2f0ec26;
-  border-radius: 12px;
-  box-shadow: 0 14px 32px #08090a88;
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-}
-.header-resumes .resume-menu {
-  right: 0;
-  left: auto;
-}
-.resume-menu a {
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  gap: 10px;
-  align-items: center;
-  min-height: 52px;
-  padding: 10px 12px;
-  border-radius: 7px;
-}
-.resume-menu a:hover,
-.resume-menu a:focus-visible {
-  background: #f2f0ec08;
-}
-.resume-menu strong {
-  font-size: 13px;
-  font-weight: 600;
-}
-.resume-menu a > span:not(.sr-only) {
-  font-size: 12px;
-  color: var(--secondary);
-}
-.resume-picker[open] .resume-menu {
-  animation: resume-menu-in 160ms ease-out;
-}
-@keyframes resume-menu-in {
-  from {
-    opacity: 0.3;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (max-width: 760px) {
-  .header-resumes {
-    display: none;
-  }
-}
-
 /* Brief transitions respond to opening and changing content. */
 .experience[open] .experience-body {
   animation: work-detail-in 280ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -2791,7 +2689,7 @@ html.intro-pending {
   height: 14px;
 }
 
-/* Phone navigation and resumes share a compact row of native dropdowns. */
+/* Phone navigation uses a compact native dropdown. */
 .mobile-navigation {
   display: none;
 }
@@ -2810,8 +2708,7 @@ html.intro-pending {
   .header > .wordmark {
     margin-right: auto;
   }
-  .header .mobile-navigation,
-  .header .header-resumes {
+  .header .mobile-navigation {
     display: block;
     position: static;
   }

@@ -1,5 +1,5 @@
 // YOUR PORTFOLIO CONTENT
-// Work, education, and skills are based on the supplied résumés (November 2026).
+// Work, education, and skills are based on supplied background information (November 2026).
 // Project links and descriptions were also checked against public GitHub READMEs.
 // Keep strings in quotes and commas between entries. Duplicate a whole object
 // to add a role or project; the page renders these arrays in their listed order.
@@ -12,11 +12,6 @@ window.portfolio = {
 
   // Use a project id from the projects array for the hero's featured build.
   featuredProject: 'quectomm',
-  // These are exact copies of the supplied PDFs, available from the hero and contact.
-  resumes: {
-    software: 'assets/haris-khawja-resume-swe.pdf',
-    quant: 'assets/haris-khawja-resume-quant.pdf',
-  },
 
   // The complete toolkit, grouped for easy scanning and editing.
   skillGroups: [

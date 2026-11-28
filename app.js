@@ -295,7 +295,7 @@ function setupProjectDetails() {
   });
 }
 
-// Every résumé skill is visible in a moving lane, generated from content.js.
+// Every technical skill is visible in a moving lane, generated from content.js.
 // The repeated copy is decorative: screen readers encounter each skill once.
 function renderSkillShowcase() {
   select('#skill-lanes').innerHTML = portfolio.skillGroups
@@ -718,35 +718,8 @@ function setupGlassReflections() {
 }
 
 // Contact channels are direct links, including on small screens.
-function getResumePath(version) {
-  const path = portfolio.resumes?.[version] || '';
-  return /^assets\/[a-z0-9-]+\.pdf$/.test(path) ? path : '';
-}
-
-function setupResumeLinks() {
-  const versions = [
-    { id: 'software', label: 'SWE', description: 'Software engineering' },
-    { id: 'quant', label: 'DATQ', description: 'Data & quant' },
-  ];
-  selectAll('.resume-menu').forEach((menu) => {
-    menu.innerHTML = versions
-      .filter((version) => getResumePath(version.id))
-      .map(
-        (version) => `
-      <a data-resume="${version.id}" href="${escapeHtml(getResumePath(version.id))}" target="_blank" rel="noopener noreferrer">
-        <strong>${version.label}</strong><span>${escapeHtml(version.description)}</span>
-        <span class="sr-only">PDF, opens a new tab</span>
-      </a>
-    `,
-      )
-      .join('');
-  });
-  selectAll('[data-resume]').forEach((link) => {
-    const path = getResumePath(link.dataset.resume);
-    if (path) link.setAttribute('href', path);
-    else link.hidden = true;
-  });
-  const pickers = selectAll('.resume-picker');
+function setupMobileNavigation() {
+  const pickers = selectAll('.navigation-picker');
   pickers.forEach((picker) => {
     picker.addEventListener('toggle', () => {
       if (picker.open)
@@ -759,7 +732,7 @@ function setupResumeLinks() {
     pickers.forEach((picker) => {
       if (
         !picker.contains(event.target) ||
-        event.target.closest('[data-resume], [data-nav]')
+        event.target.closest('[data-nav]')
       )
         picker.open = false;
     });
@@ -778,24 +751,11 @@ function setupResumeLinks() {
 function renderContactLinks() {
   const contact = portfolio.contact;
   const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email);
-  const resumes = [
-    ['software', 'Software engineering résumé'],
-    ['quant', 'Data & quant résumé'],
-  ]
-    .filter(([version]) => getResumePath(version))
-    .map(
-      ([version, label]) =>
-        `<a href="${escapeHtml(getResumePath(version))}" target="_blank" rel="noopener noreferrer">${label} <span class="file-type">PDF</span></a>`,
-    )
-    .join('');
   select('#contact-links').innerHTML = `
     ${hasEmail ? `<a class="contact-button" href="mailto:${escapeHtml(contact.email)}">Email me ${arrowIcon()}</a>` : ''}
     <div class="contact-secondary">
       ${renderExternalLink(contact.linkedin, 'LinkedIn')}
       ${renderExternalLink(contact.github, 'GitHub')}
-    </div>
-    <div class="resume-links" aria-label="Résumé versions">
-      ${resumes}
     </div>
   `;
 }
@@ -814,5 +774,5 @@ renderSkillShowcase();
 renderInterests();
 setupInterests();
 renderContactLinks();
-setupResumeLinks();
+setupMobileNavigation();
 setupGlassReflections();

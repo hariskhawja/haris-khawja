@@ -16,8 +16,6 @@ const allowed = new Set([
   'previews.js',
   'app.js',
   'intro.js',
-  'assets/haris-khawja-resume-swe.pdf',
-  'assets/haris-khawja-resume-quant.pdf',
   'assets/ap-awards.pdf',
   'assets/ap-research-ethical-ai.pdf',
   'assets/uoft-research-award.pdf',
