@@ -380,7 +380,7 @@ window.portfolio = {
   // The server fetches live data when CLASH_ROYALE_TOKEN and a player tag are set.
   // These values also work as a manual fallback. Never put an API token here.
   royale: { playerTag: '#RJCUR8L9U', trophies: null, deck: [] },
-  zetamac: { highScore: 83, url: 'https://arithmetic.zetamac.com/' },
+  zetamac: { highScore: 96, url: 'https://arithmetic.zetamac.com/' },
   // First club is the front card; the next two fan out behind it.
   football: {
     experience: '13+ years',
