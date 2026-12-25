@@ -1,2 +1,0 @@
-# haris-khawja
-Personal Website

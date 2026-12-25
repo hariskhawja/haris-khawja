@@ -5,6 +5,14 @@
   const navigation = performance.getEntriesByType('navigation')[0];
   if (motion.matches || location.hash || navigation?.type === 'back_forward') return;
 
+  // Keep the introduction on the first visit, but let reloads go straight to the site.
+  try {
+    if (sessionStorage.getItem('hk-intro')) return;
+    sessionStorage.setItem('hk-intro', 'seen');
+  } catch {
+    // Storage can be unavailable in private browsing.
+  }
+
   const root = document.documentElement;
   const duration = 1950;
   let overlay;
@@ -26,6 +34,8 @@
       element.inert = false;
     });
     document.removeEventListener('keydown', handleKey, true);
+    document.removeEventListener('wheel', finish);
+    document.removeEventListener('pointerdown', finish);
     document.removeEventListener('visibilitychange', handleVisibility);
     motion.removeEventListener('change', handleMotion);
     window.removeEventListener('pagehide', finish);
@@ -80,6 +90,8 @@
       });
       overlay.hidden = false;
       document.addEventListener('keydown', handleKey, true);
+      document.addEventListener('wheel', finish, { passive: true });
+      document.addEventListener('pointerdown', finish);
       document.body.classList.add('intro-active');
       window.projectPreviews?.sync();
       // Commit the initial black frame before playing the one-shot sequence.

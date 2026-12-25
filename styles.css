@@ -175,7 +175,6 @@ h1 {
   border: 1px solid #92969d77;
   border-radius: 14px;
   background: linear-gradient(145deg, #17191c44, #17191c77);
-  backdrop-filter: blur(18px);
   overflow: hidden;
 }
 .hero-feature[hidden] {
@@ -418,6 +417,9 @@ h1 {
     box-shadow 0.3s,
     translate 0.3s;
 }
+.project-card[hidden] {
+  display: none;
+}
 .project-card:hover,
 .project-card:focus-within {
   border-color: #92969d;
@@ -484,6 +486,12 @@ h1 {
   margin-top: auto;
   border-top: 1px solid #17191c;
   padding-top: 20px;
+}
+.project-actions .external-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  font-size: 12px;
 }
 .project-open {
   display: inline-flex;
@@ -676,11 +684,9 @@ dialog {
   background: linear-gradient(135deg, #17191ced, #17191cee);
   color: var(--text);
   box-shadow: 0 40px 150px #08090abb;
-  backdrop-filter: blur(30px);
 }
 dialog::backdrop {
-  background: #08090abb;
-  backdrop-filter: blur(10px);
+  background: #08090add;
 }
 dialog[open] {
   animation: dialog-in 0.25s ease-out;

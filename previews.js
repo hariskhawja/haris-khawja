@@ -172,44 +172,53 @@
     }).join('');
   }
 
-  function sitePreview(url, title) {
-    return `<div class="site-preview">
-      <div class="site-preview-bar"><span>${new URL(url).hostname}</span><span>ACTUAL WEBSITE</span></div>
-      <div class="site-preview-viewport">
-        <iframe src="${url}" title="${title} homepage preview"
-          loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin"
-          referrerpolicy="no-referrer"></iframe>
-      </div>
+  // Keep a local preview while the animated homepage loads or motion is disabled.
+  const emotionHost = 'emotion-sense-ai.vercel.app';
+  function sitePreview(host, image) {
+    const animated = host === emotionHost;
+    return `<div class="site-preview"${animated ? ' data-preview-motion data-scene="emotions"' : ''}>
+      <div class="site-preview-bar"><span>${host}</span><span>HOMEPAGE</span></div>
+      <img src="assets/${image}.webp" alt="" width="1280" height="1000" loading="lazy" decoding="async">
     </div>`;
   }
 
-  // Seeded decorative paths: repeatable artwork, not output from the risk engine.
+  let homepageTimer;
+  function syncHomepage(scene, running) {
+    clearTimeout(homepageTimer);
+    if (!running || !navigator.onLine) {
+      scene.querySelector('iframe')?.remove();
+      return;
+    }
+
+    // Skip loading a second app when visitors scroll straight past the card.
+    homepageTimer = setTimeout(() => {
+      const frame = document.createElement('iframe');
+      frame.title = 'EmotionSense.AI homepage preview';
+      frame.tabIndex = -1;
+      frame.sandbox = 'allow-scripts allow-same-origin';
+      frame.referrerPolicy = 'no-referrer';
+      frame.src = `https://${emotionHost}/`;
+      frame.addEventListener('load', () => frame.classList.add('is-ready'));
+      scene.append(frame);
+    }, 250);
+  }
+
+  // Median simulation throughput from Risk Recon's five-trial benchmark.
   function riskPreview() {
-    let seed = 1937;
-    const random = () => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
-    const paths = Array.from({ length: 112 }, (_, index) => {
-      let value = 0;
-      const points = ['M24 102'];
-      for (let step = 1; step <= 64; step++) {
-        value += (random() - 0.5) * 4.4 + (index / 111 - 0.5) * 0.78;
-        const y = 102 - 79 * Math.tanh(value / 34);
-        points.push(`L${(24 + step * 4.75).toFixed(2)} ${y.toFixed(2)}`);
-      }
-      return `<path d="${points.join(' ')}" class="risk-path${index % 19 === 0 ? ' risk-path-accent' : ''}"/>`;
-    }).join('');
-    return `<div class="book-terminal risk-terminal" data-preview-motion data-scene="risk">
-      <div class="book-title"><span>RISK RECON / SCENARIOS</span><span>MONTE CARLO</span></div>
-      <svg class="risk-chart" viewBox="0 0 352 210" aria-hidden="true">
-        <path class="risk-grid" d="M24 30H328M24 66H328M24 102H328M24 138H328M24 174H328M100 24V180M176 24V180M252 24V180M328 24V180"/>
-        <path class="risk-axis" d="M24 24V180H328"/>
-        <g class="risk-fan">${paths}</g>
-        <circle class="risk-origin" cx="24" cy="102" r="3"/>
-        <text x="24" y="202">START</text><text x="328" y="202" text-anchor="end">TIME HORIZON</text>
-      </svg>
-      <div class="book-caption">Illustrative paths</div>
+    const cpp = 272499;
+    const numpy = 43196;
+    return `<div class="book-terminal risk-terminal">
+      <div class="book-title"><span>MONTE CARLO</span><span>PATHS / SEC</span></div>
+      <div class="risk-comparison">
+        <div><strong>${(cpp / numpy).toFixed(2)}×</strong> NumPy throughput</div>
+        <div class="risk-rate">
+          <span>C++20 · 12 workers</span><span>${cpp.toLocaleString('en-US')}</span>
+        </div>
+        <div class="risk-rate" style="--rate: ${(numpy / cpp) * 100}%">
+          <span>Vectorized NumPy</span><span>${numpy.toLocaleString('en-US')}</span>
+        </div>
+      </div>
+      <div class="book-caption">1M paths · 252 trading days · Median of 5 trials</div>
     </div>`;
   }
 
@@ -223,9 +232,8 @@
       <div class="book-side">${bookRows('bid')}</div>
       <div class="book-caption">Illustrative values · order-by-order replay</div>
     </div>`,
-    cooking: () => sitePreview('https://letscook-silk.vercel.app/', 'LetsCook'),
-    emotions: () =>
-      sitePreview('https://emotion-sense-ai.vercel.app/', 'EmotionSense.AI'),
+    cooking: () => sitePreview('letscook-silk.vercel.app', 'letscook'),
+    emotions: () => sitePreview(emotionHost, 'emotion-sense'),
     runes: () => `<div class="rune-scene" data-preview-motion data-scene="runes">
       <div class="rune-hud"><span>VAULT 01 / 05</span><span>SAGE</span></div>
       <div class="rune-map">${runeMap()}<span class="rune-player">@</span></div>
@@ -346,11 +354,13 @@
       !document.body.classList.contains('modal-open') &&
       !document.body.classList.contains('intro-active');
     document.querySelectorAll('[data-preview-motion]').forEach((scene) => {
-      scene.dataset.running = String(
+      const running =
         scenesCanRun &&
-          scene.dataset.visible === 'true' &&
-          !pausedScenes.has(scene.dataset.scene),
-      );
+        scene.dataset.visible === 'true' &&
+        !pausedScenes.has(scene.dataset.scene);
+      if (scene.dataset.running === String(running)) return;
+      scene.dataset.running = String(running);
+      if (scene.dataset.scene === 'emotions') syncHomepage(scene, running);
     });
     if (
       document.querySelector(
@@ -360,6 +370,16 @@
       lastInterestTick = performance.now();
       interestTimer = setInterval(updateInterests, 120);
     }
+    if (
+      scenesCanRun &&
+      !replayPaused &&
+      document.querySelector('[data-order-book][data-visible="true"]')
+    ) {
+      timer = setInterval(update, 220);
+    }
+  }
+
+  function syncControls() {
     document.querySelectorAll('[data-scene-toggle]').forEach((button) => {
       const paused = pausedScenes.has(button.dataset.sceneToggle);
       button.disabled = motionPreference.matches;
@@ -376,15 +396,6 @@
         `${paused ? 'Play' : 'Pause'} ${title} animation`,
       );
     });
-    const canRun =
-      !replayPaused &&
-      !motionPreference.matches &&
-      !document.hidden &&
-      !document.body.classList.contains('motion-paused') &&
-      !document.body.classList.contains('modal-open') &&
-      !document.body.classList.contains('intro-active') &&
-      document.querySelector('[data-order-book][data-visible="true"]');
-    if (canRun) timer = setInterval(update, 220);
     document.querySelectorAll('[data-replay-toggle]').forEach((button) => {
       button.disabled = motionPreference.matches;
       button.textContent = motionPreference.matches
@@ -402,22 +413,17 @@
     if ('ResizeObserver' in window) {
       resizeObserver = new window.ResizeObserver((entries) =>
         entries.forEach((entry) => {
-          const frame = entry.target.querySelector('iframe');
-          if (frame) frame.style.transform = `scale(${entry.contentRect.width / 1280})`;
-          if (entry.target.classList.contains('scene-viewport')) {
-            entry.target.style.setProperty(
-              '--scene-scale',
-              Math.min(
-                Number(entry.target.dataset.sceneMaxScale) || 0.92,
-                entry.contentRect.width /
-                  (Number(entry.target.dataset.sceneWidth) || 500),
-              ),
-            );
-          }
+          entry.target.style.setProperty(
+            '--scene-scale',
+            Math.min(
+              Number(entry.target.dataset.sceneMaxScale) || 0.92,
+              entry.contentRect.width / (Number(entry.target.dataset.sceneWidth) || 500),
+            ),
+          );
         }),
       );
       document
-        .querySelectorAll('.site-preview-viewport, .scene-viewport')
+        .querySelectorAll('.scene-viewport')
         .forEach((viewport) => resizeObserver.observe(viewport));
     }
     const books = document.querySelectorAll(
@@ -430,7 +436,7 @@
       observer = new window.IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            entry.target.dataset.visible = String(entry.isIntersecting);
+            entry.target.dataset.visible = String(entry.intersectionRatio >= 0.15);
           });
           sync();
         },
@@ -442,6 +448,7 @@
         book.dataset.visible = 'true';
       });
     }
+    syncControls();
     sync();
   }
 
@@ -451,14 +458,17 @@
       const name = sceneButton.dataset.sceneToggle;
       if (pausedScenes.has(name)) pausedScenes.delete(name);
       else pausedScenes.add(name);
+      syncControls();
       sync();
       return;
     }
     if (!event.target.closest('[data-replay-toggle]')) return;
     replayPaused = !replayPaused;
+    syncControls();
     sync();
   });
   document.addEventListener('visibilitychange', sync);
+  motionPreference.addEventListener?.('change', syncControls);
   motionPreference.addEventListener?.('change', sync);
 
   window.projectPreviews = {

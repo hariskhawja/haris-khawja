@@ -1,72 +1,35 @@
-/* Monte Carlo artwork inherits the order-book terminal's surface and type. */
-.risk-terminal .book-title {
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.risk-chart {
-  display: block;
-  width: 100%;
-  min-height: 0;
+/* Risk Recon benchmark. Bar lengths share a zero baseline. */
+.risk-comparison {
   flex: 1;
-  overflow: hidden;
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  font-size: 13px;
 }
-.risk-grid {
-  fill: none;
-  stroke: #f2f0ec09;
-  stroke-width: 1;
+.risk-comparison strong {
+  margin-right: 6px;
+  font: 500 40px/1 var(--display);
+  letter-spacing: -0.03em;
+  color: var(--accent);
 }
-.risk-axis {
-  fill: none;
-  stroke: #92969d55;
+.risk-rate {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 8px;
 }
-.risk-path {
-  fill: none;
-  stroke: #b9c1cb;
-  stroke-opacity: 0.14;
-  stroke-width: 0.8;
+.risk-rate::after {
+  content: '';
+  grid-column: 1 / -1;
+  width: var(--rate, 100%);
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
 }
-.risk-path-accent {
-  stroke: #c7ab78;
-  stroke-opacity: 0.75;
-  stroke-width: 1.1;
+.risk-rate:last-child::after {
+  background: var(--muted);
 }
-.risk-origin {
-  fill: #f2f0ec;
-}
-.risk-chart text {
-  fill: #92969d;
-  font: 9px 'DM Sans', sans-serif;
-  letter-spacing: 0.06em;
-}
-.risk-fan {
-  animation: risk-scenarios 9s linear infinite;
-  animation-play-state: paused;
-}
-@keyframes risk-scenarios {
-  0%, 3% {
-    clip-path: inset(0 100% 0 0);
-    opacity: 0;
-  }
-  10% {
-    clip-path: inset(0 98% 0 0);
-    opacity: 1;
-  }
-  74%, 84% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-    animation-timing-function: ease-in-out;
-  }
-  96% {
-    clip-path: inset(0 0 0 0);
-    opacity: 0;
-  }
-  100% {
-    clip-path: inset(0 100% 0 0);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .risk-fan { animation: none; }
+.risk-terminal .book-caption {
+  font-size: 11px;
 }
 
 /* Exact site palette; gold is reserved for primary actions and active states. */
@@ -94,6 +57,7 @@
   background: #c7ab7808;
 }
 .project-card {
+  container-type: inline-size;
   background: var(--panel);
   border-color: var(--line);
 }
@@ -196,8 +160,6 @@
   box-shadow:
     inset 0 1px 0 #f2f0ec26,
     0 10px 24px #08090a24;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
 }
 .experience:last-child {
   border-bottom: 0;
@@ -236,8 +198,6 @@
   box-shadow:
     inset 0 1px 0 #f2f0ec1f,
     0 6px 14px #08090a24;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -400,41 +360,46 @@ dialog {
   border-color: transparent;
 }
 
-/* Actual deployed LetsCook homepage, scaled as a non-interactive browser preview. */
+/* Homepage previews keep their size while the animated page loads. */
 .site-preview {
+  --bar-height: 27px;
+  position: relative;
   height: 100%;
-  background: #f2f0ec;
-  overflow: hidden;
+  background: var(--panel);
 }
 .site-preview-bar {
-  height: 27px;
+  height: var(--bar-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding-inline: 13px;
-  font-size: 9px;
-  color: #92969d;
-  background: #f2f0ec;
-  border-bottom: 1px solid #f2f0ec;
+  font-size: 10px;
+  color: var(--secondary);
 }
-.site-preview-bar span + span {
-  font-size: 8px;
-  letter-spacing: 0.06em;
+.site-preview img {
+  display: block;
+  width: 100%;
+  height: calc(100% - var(--bar-height));
+  object-fit: cover;
+  object-position: top;
 }
-.site-preview-viewport {
-  position: relative;
-  height: calc(100% - 27px);
-  overflow: hidden;
-  container-type: inline-size;
+.art-emotions .site-preview img {
+  object-position: center;
 }
 .site-preview iframe {
-  width: 1280px;
-  height: 1000px;
-  border: 0;
-  transform: scale(0.28);
+  position: absolute;
+  top: var(--bar-height);
+  left: 0;
+  width: 300%;
+  height: calc((100% - var(--bar-height)) * 3);
   transform-origin: top left;
+  transform: scale(0.33333333);
+  border: 0;
   pointer-events: none;
-  background: #f2f0ec;
+  opacity: 0;
+}
+.site-preview iframe.is-ready {
+  opacity: 1;
 }
 
 /* Other project displays are illustrative, based on the verified functionality. */
@@ -465,7 +430,6 @@ dialog {
   opacity: 0;
   pointer-events: none;
   animation: portfolio-ripple 4.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-  animation-play-state: paused;
 }
 .portfolio-ripple-outer {
   border: 2px solid #c7ab7899;
@@ -1449,16 +1413,20 @@ dialog {
   }
 }
 
-/* Loops run only while visible and can be paused independently. */
-[data-preview-motion] *,
-[data-preview-motion] *::before,
-[data-preview-motion] *::after {
-  animation-play-state: paused;
+/* Let the browser skip distant artwork. When reduced motion changes, apply
+   the static styles to every scene immediately, even those offscreen. */
+@media (prefers-reduced-motion: no-preference) {
+  .project-art,
+  .vex-showcase {
+    content-visibility: auto;
+  }
 }
-[data-preview-motion][data-running='true'] *,
-[data-preview-motion][data-running='true'] *::before,
-[data-preview-motion][data-running='true'] *::after {
-  animation-play-state: running;
+
+/* Motion is opt-in, including the first frame before visibility is known. */
+[data-preview-motion]:not([data-running='true']) *,
+[data-preview-motion]:not([data-running='true']) *::before,
+[data-preview-motion]:not([data-running='true']) *::after {
+  animation-play-state: paused;
 }
 @media (max-width: 760px) {
   .rune-scene {
@@ -1494,52 +1462,32 @@ dialog {
 .experience.glass-surface {
   --glass-radius: 14px;
 }
-.glass-surface::before,
-.experience-light {
-  content: '';
+.glass-light {
   position: absolute;
   inset: 0;
   z-index: 3;
+  overflow: hidden;
   pointer-events: none;
   border-radius: var(--glass-radius);
-  clip-path: inset(0 round var(--glass-radius));
-  background:
-    radial-gradient(
-      ellipse 280px 180px at var(--glass-x, 50%) var(--glass-y, 50%),
-      #f2f0ec18,
-      transparent 72%
-    ),
-    linear-gradient(
-      var(--glass-angle, 125deg),
-      transparent 30%,
-      #f2f0ec04 50%,
-      transparent 70%
-    );
   opacity: 0;
   transition: opacity 180ms;
 }
-.glass-surface[data-glass-active]::before {
+.glass-light > span {
+  position: absolute;
+  left: -280px;
+  top: -180px;
+  width: 560px;
+  height: 360px;
+  background: radial-gradient(ellipse closest-side, #f2f0ec18, transparent 72%);
+}
+.glass-light.is-lit {
   opacity: 1;
-}
-.experience.glass-surface::before {
-  display: none;
-}
-.experience[data-glass-active] > summary > .experience-light {
-  opacity: 1;
-}
-.experience > summary:focus-visible > .experience-light {
-  opacity: 0.6;
-}
-.glass-surface:focus-visible::before {
-  opacity: 0.6;
 }
 .project-card.glass-surface,
 .interest.glass-surface,
 .interest.glass-surface:hover,
 .hero-feature.glass-surface {
   background: linear-gradient(125deg, #f2f0ec08, transparent 60%), #17191c94;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   box-shadow:
     inset 0 1px 0 #f2f0ec1f,
     0 10px 24px #08090a24;
@@ -1744,17 +1692,6 @@ dialog {
   }
 }
 
-/* New moving layers follow the same visible/paused lifecycle as project scenes. */
-[data-preview-motion] *,
-[data-preview-motion] *::before,
-[data-preview-motion] *::after {
-  animation-play-state: paused;
-}
-[data-preview-motion][data-running='true'] *,
-[data-preview-motion][data-running='true'] *::before,
-[data-preview-motion][data-running='true'] *::after {
-  animation-play-state: running;
-}
 @media (max-width: 760px) {
   .zetamac-best {
     font-size: 54px;
@@ -2220,6 +2157,22 @@ dialog {
   height: 22px;
 }
 
+@container (max-width: 330px) {
+  .project-actions {
+    gap: 10px;
+  }
+  .project-actions :focus-visible {
+    outline-offset: 3px;
+  }
+  .project-open {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .project-open .icon {
+    display: none;
+  }
+}
+
 /* Header layering and mobile navigation dropdown. */
 .header {
   position: relative;
@@ -2505,7 +2458,7 @@ html.intro-pending {
   animation-duration: 31s;
   animation-direction: alternate-reverse;
 }
-/* Tile outlines share edges; a short light trace travels around each seam. */
+/* Fade fixed seams so the SVG geometry stays unchanged between frames. */
 .hero-tiles {
   position: absolute;
   inset: 0;
@@ -2556,20 +2509,13 @@ html.intro-pending {
   animation-play-state: running;
 }
 @keyframes hero-tile-seam {
-  0% {
-    opacity: 0;
-    stroke-dashoffset: 38;
-  }
-  8% {
-    opacity: 0.32;
-  }
-  25% {
-    opacity: 0.22;
-  }
+  0%,
   38%,
   100% {
     opacity: 0;
-    stroke-dashoffset: -62;
+  }
+  12% {
+    opacity: 0.28;
   }
 }
 .intro-university {
@@ -2599,12 +2545,14 @@ html.intro-pending {
   height: 3px;
   border-radius: 3px;
   pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent 30%, #c7ab78cc 48%, #f2f0ec 50%, transparent 70%),
-    linear-gradient(90deg, transparent, #c7ab7855 35%, #c7ab7855 65%, transparent);
-  background-size:
-    240% 100%,
-    100% 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #c7ab7899 40%,
+    #f2f0ecaa 50%,
+    #c7ab7899 60%,
+    transparent
+  );
   animation: hero-name-light 14s ease-in-out infinite;
   animation-play-state: paused;
 }
@@ -2613,21 +2561,11 @@ html.intro-pending {
 }
 @keyframes hero-name-light {
   0%,
-  18% {
-    background-position:
-      120% 0,
-      0 0;
-    opacity: 0.65;
+  100% {
+    opacity: 0.35;
   }
   50% {
     opacity: 1;
-  }
-  82%,
-  100% {
-    background-position:
-      -120% 0,
-      0 0;
-    opacity: 0.65;
   }
 }
 

@@ -17,7 +17,7 @@
 
 Club and team marks retain their respective owners' identities. They identify personal interests, not sponsorship or affiliation.
 
-LetsCook's preview embeds its actual deployed homepage: <https://letscook-silk.vercel.app/>. The order book and other project interface illustrations are labeled illustrative; they are not claims of live data or captured screenshots.
+The LetsCook card uses a 1280 × 1000 capture of [the homepage](https://letscook-silk.vercel.app/) saved as `letscook.webp`. The EmotionSense.AI card embeds [the animated landing page](https://emotion-sense-ai.vercel.app/) while visible. A 1280 × 1000 capture, `emotion-sense.webp`, covers loading and reduced motion. The [Risk Recon benchmark](https://github.com/hariskhawja/risk-recon/blob/main/README.md) supplies the measured simulation rates. The order book shows illustrative values.
 
 VEX awards: <https://mi3lschool.org/history2055A>, filtered to the confirmed 2023–2024 participation years. EmotionSense.AI's award and technology descriptions come from its repository README. RuneVault's description is supported by its README and source; Not a Smartboard's description and contributors come from its README.
 
@@ -26,7 +26,7 @@ VEX awards: <https://mi3lschool.org/history2055A>, filtered to the confirmed 202
 - `red-bull-racing.svg`: official Oracle Red Bull Racing logo from <https://www.redbullracing.com/_next/static/media/ORBR_logo_2026.4059dac5.svg>.
 - `red-bull-car.webp`: transparent side-view car artwork from the official Formula 1 team page, <https://www.formula1.com/en/teams/red-bull-racing>, using its image service at <https://media.formula1.com/image/upload/c_fit,w_800/q_auto/v1740000001/common/f1/2026/redbullracing/2026redbullracingcarright.webp>.
 
-EmotionSense.AI now embeds <https://emotion-sense-ai.vercel.app/>. RuneVault's dungeon map is illustrative rather than a captured game session. Not a Smartboard's preview is an animated CSS 3D hardware model of a projector and whiteboard, with a Raspberry Pi connected to a laptop on a table. It illustrates the documented setup rather than claiming to be a project photo. A link to the recorded demo remains available in its project details.
+RuneVault's dungeon map is illustrative rather than a captured game session. Not a Smartboard's preview is an animated CSS 3D hardware model of a projector and whiteboard, with a Raspberry Pi connected to a laptop on a table. It illustrates the documented setup rather than claiming to be a project photo. A link to the recorded demo remains available in its project details.
 
 The grayscale elixir meter is a decorative game-inspired simulation, independent of the Clash Royale player API. Resource reference: <https://support.supercell.com/clash-royale/en/articles/elixir.html>. Zetamac's changing questions are generated arithmetic; the personal best remains the user-supplied 81. The ten cubic 3D trophies represent the individual awards in `vex.awards`, counting each award separately when an event lists more than one.
 

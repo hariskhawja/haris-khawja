@@ -77,11 +77,14 @@ function renderWorkProject(project) {
   `;
 }
 
+// Only the small highlight moves. The wrapper clips it to the card's corners.
+const reflection = '<span class="glass-light" aria-hidden="true"><span></span></span>';
+
 function renderExperience(job) {
   return /* HTML */ `
     <details class="experience glass-surface">
       <summary>
-        <span class="experience-light" aria-hidden="true"></span>
+        ${reflection}
         <div class="experience-main">
           <h3 class="experience-title">
             ${job.logo ? `<img class="company-logo" src="${escapeHtml(job.logo)}" alt="" width="32" height="32" loading="lazy" decoding="async">` : ''}
@@ -112,6 +115,7 @@ function renderFeaturedProject() {
     return;
   }
   host.innerHTML = /* HTML */ `
+    ${reflection}
     <div class="feature-heading">
       <h2>${escapeHtml(project.title)}</h2>
       ${renderProjectStatus(project)}
@@ -132,7 +136,6 @@ function renderFeaturedProject() {
       ${project.art === 'market' ? '<button class="replay-control" data-replay-toggle aria-pressed="false">Pause replay</button>' : ''}
     </div>
   `;
-  window.projectPreviews.refresh();
 }
 
 // 02. Personal projects — categories are derived from content.js.
@@ -144,6 +147,7 @@ function renderProjectCard(project) {
       class="project-card glass-surface"
       aria-labelledby="project-title-${escapeHtml(project.id)}"
     >
+      ${reflection}
       <div class="project-art art-${escapeHtml(project.art)}" aria-hidden="true">
         ${window.projectPreviews.render(project)}
         <span class="project-art-label"
@@ -168,7 +172,8 @@ function renderProjectCard(project) {
             View project ${arrowIcon()}
           </button>
           ${project.art === 'market' ? '<button class="replay-control" data-replay-toggle aria-pressed="false">Pause replay</button>' : ''}
-          ${['runes', 'whiteboard', 'risk'].includes(project.art) ? `<button class="scene-control" data-scene-toggle="${escapeHtml(project.art)}" aria-label="Pause ${escapeHtml(project.title)} animation" aria-pressed="false">Pause animation</button>` : ''}
+          ${['runes', 'whiteboard'].includes(project.art) ? `<button class="scene-control" data-scene-toggle="${escapeHtml(project.art)}" aria-label="Pause ${escapeHtml(project.title)} animation" aria-pressed="false">Pause animation</button>` : ''}
+          ${renderExternalLink(project.live, 'Live site')}
           ${getSafeUrl(project.github) ? `<a class="project-repository" href="${escapeHtml(getSafeUrl(project.github))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(project.title)} on GitHub" title="GitHub">${githubIcon()}</a>` : ''}
         </div>
       </div>
@@ -177,16 +182,20 @@ function renderProjectCard(project) {
 }
 
 function renderProjects(animateChange = false) {
-  const visibleProjects = portfolio.projects.filter(
-    (project) => selectedFilter === 'All' || project.types.includes(selectedFilter),
-  );
+  const grid = select('#project-grid');
+  if (!grid.childElementCount) {
+    grid.innerHTML = portfolio.projects.map(renderProjectCard).join('');
+  }
 
-  select('#project-grid').innerHTML = visibleProjects.map(renderProjectCard).join('');
-  select('#project-count').textContent =
-    `${visibleProjects.length} ${visibleProjects.length === 1 ? 'project' : 'projects'} shown`;
-  window.projectPreviews.refresh();
-  if (animateChange && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    selectAll('#project-grid > .project-card').forEach((card, index) => {
+  const animate =
+    animateChange && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let count = 0;
+  portfolio.projects.forEach((project, index) => {
+    const card = grid.children[index];
+    card.hidden = selectedFilter !== 'All' && !project.types.includes(selectedFilter);
+    if (card.hidden) return;
+    count++;
+    if (animate) {
       card.animate(
         [
           { opacity: 0.45, transform: 'translateY(6px)' },
@@ -194,13 +203,15 @@ function renderProjects(animateChange = false) {
         ],
         {
           duration: 240,
-          delay: Math.min(index * 30, 90),
+          delay: Math.min((count - 1) * 30, 90),
           easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
           fill: 'backwards',
         },
       );
-    });
-  }
+    }
+  });
+  select('#project-count').textContent =
+    `${count} ${count === 1 ? 'project' : 'projects'} shown`;
 }
 
 function setupProjectFilters() {
@@ -219,7 +230,7 @@ function setupProjectFilters() {
 
   select('#project-filters').addEventListener('click', (event) => {
     const button = event.target.closest('[data-filter]');
-    if (!button) return;
+    if (!button || button.dataset.filter === selectedFilter) return;
 
     selectedFilter = button.dataset.filter;
     selectAll('[data-filter]').forEach((filter) => {
@@ -474,13 +485,13 @@ function renderInterests() {
     .map(
       (item) => `
     <button class="interest interest-${item.id} glass-surface" data-interest="${item.id}" aria-haspopup="dialog">
+      ${reflection}
       <span class="interest-art">${item.art}</span>
       <span class="interest-copy"><span class="interest-label">${item.title}</span><small>${item.subtitle}</small></span>
     </button>
   `,
     )
     .join('');
-  window.projectPreviews.refresh();
 }
 
 function renderRoyaleWidget(player = portfolio.royale, live = false) {
@@ -650,7 +661,7 @@ function setupInterests() {
         `
         <img class="widget-racing-logo" src="assets/red-bull-racing.svg" alt="Oracle Red Bull Racing logo" width="240" height="120">
         <h2 id="dialog-title">Red Bull Racing</h2>
-        <p class="dialog-description">The Formula 1 team I follow.</p>
+        <p class="dialog-description">Following Red Bull Racing in Formula 1.</p>
         ${renderExternalLink('https://www.redbullracing.com/int-en', 'Official team website')}
       `,
         button,
@@ -668,12 +679,14 @@ function setupGlassReflections() {
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let surface;
+  let light;
   let frame = 0;
   let position;
   const reset = () => {
     cancelAnimationFrame(frame);
     frame = 0;
-    surface?.removeAttribute('data-glass-active');
+    light?.parentElement.classList.remove('is-lit');
+    light = null;
     surface = null;
   };
   const follow = (event) => {
@@ -690,6 +703,7 @@ function setupGlassReflections() {
     if (surface !== next) {
       reset();
       surface = next;
+      light = surface.querySelector('.glass-light > span');
     }
     position = { x: event.clientX, y: event.clientY };
     if (frame) return;
@@ -699,13 +713,10 @@ function setupGlassReflections() {
       const bounds = surface.getBoundingClientRect();
       const x = Math.max(0, Math.min(bounds.width, position.x - bounds.left));
       const y = Math.max(0, Math.min(bounds.height, position.y - bounds.top));
-      surface.style.setProperty('--glass-x', `${x}px`);
-      surface.style.setProperty('--glass-y', `${y}px`);
-      surface.style.setProperty('--glass-angle', `${105 + (x / bounds.width) * 45}deg`);
-      surface.setAttribute('data-glass-active', 'true');
+      light.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      light.parentElement.classList.add('is-lit');
     });
   };
-  // Delegation also covers project cards recreated by category filtering.
   document.addEventListener('pointerover', follow);
   document.addEventListener('pointermove', follow);
   document.addEventListener('pointerout', (event) => {
@@ -730,10 +741,7 @@ function setupMobileNavigation() {
   });
   document.addEventListener('click', (event) => {
     pickers.forEach((picker) => {
-      if (
-        !picker.contains(event.target) ||
-        event.target.closest('[data-nav]')
-      )
+      if (!picker.contains(event.target) || event.target.closest('[data-nav]'))
         picker.open = false;
     });
   });
@@ -752,7 +760,7 @@ function renderContactLinks() {
   const contact = portfolio.contact;
   const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email);
   select('#contact-links').innerHTML = `
-    ${hasEmail ? `<a class="contact-button" href="mailto:${escapeHtml(contact.email)}">Email me ${arrowIcon()}</a>` : ''}
+    ${hasEmail ? `<a class="contact-button" href="mailto:${escapeHtml(contact.email)}">Send email ${arrowIcon()}</a>` : ''}
     <div class="contact-secondary">
       ${renderExternalLink(contact.linkedin, 'LinkedIn')}
       ${renderExternalLink(contact.github, 'GitHub')}
@@ -776,3 +784,4 @@ setupInterests();
 renderContactLinks();
 setupMobileNavigation();
 setupGlassReflections();
+window.projectPreviews.refresh();

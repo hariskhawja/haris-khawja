@@ -89,16 +89,16 @@ window.portfolio = {
     {
       company: 'BMO Capital Markets',
       logo: 'assets/bmo.svg',
-      role: 'Software Engineer',
-      dates: 'SEP 2026 — PRESENT',
+      role: 'Software Engineer Intern',
+      dates: 'SEP — DEC 2026',
       highlight: 'SQL query optimization: 18s → 300ms',
       category: 'Data Cognition · Toronto',
       description:
-        'Building internal software for Global Markets and Investment & Corporate Banking, with a focus on reliable workflows, safe database writes, and faster access to data.',
+        'Built internal software for Global Markets and Investment & Corporate Banking, with a focus on reliable workflows, safe database writes, and faster access to data.',
       projects: [
         {
           title: 'Tech IB Dashboard',
-          text: 'Analyzing expense and revenue data at the COO’s request for all 10k+ BMO Capital Markets clients to identify weak relationships. Data is sourced from Salesforce, Coupa procurement, and confidential deal statistics.',
+          text: 'Analyzed expenses and revenue for all 10,000+ BMO Capital Markets clients at the COO’s request to identify weak relationships. Combined data from Salesforce, Coupa procurement, and confidential deal statistics.',
           tags: ['SQL', 'Data'],
         },
         {
@@ -116,7 +116,7 @@ window.portfolio = {
     {
       company: 'Arctic Wolf Networks',
       logo: 'assets/arctic-wolf.png',
-      role: 'Software Developer',
+      role: 'Software Developer Intern',
       dates: 'JAN — APR 2026',
       highlight: 'Architecture optimization: 2.7s → 730ms',
       category: 'Cybersecurity · Waterloo',
@@ -143,7 +143,7 @@ window.portfolio = {
     {
       company: 'Cache',
       logo: 'assets/cache.png',
-      role: 'Full-Stack & Machine Learning Engineer',
+      role: 'Full-Stack & Machine Learning Engineer Intern',
       dates: 'MAY — AUG 2025',
       highlight: 'Inventory processing: 15 min → 7 sec',
       category: 'Resale Technology · Toronto',
@@ -223,34 +223,26 @@ window.portfolio = {
     {
       id: 'risk-recon',
       title: 'Risk Recon',
-      types: ['Systems', 'AI/ML', 'Data', 'Finance'],
+      types: ['Systems', 'Data', 'Finance'],
       art: 'risk',
-      status: 'In progress',
+      status: 'Completed',
       description:
-        'A multithreaded C++20 portfolio risk engine exploring Monte Carlo simulation, machine learning, and high-throughput numerical computing.',
-      tags: ['C++20', 'Python', 'Monte Carlo', 'Multithreading', 'scikit-learn', 'CMake'],
+        'Built a parallel C++ simulator that achieved 6.31× the throughput of vectorized NumPy on a Monte Carlo risk model for five equally weighted ETFs.',
+      tags: ['C++20', 'Python', 'NumPy', 'Monte Carlo', 'Multithreading', 'CMake'],
       details:
-        'An in-progress portfolio risk research engine using historical market data to model returns, volatility, and correlations. The goal is to estimate Value at Risk (VaR) and Conditional Value at Risk (CVaR / Expected Shortfall) across large sets of simulated portfolio outcomes. Source code is local for now.',
+        'Across five trials per configuration, the 12-worker C++20 simulator achieved a median of 272,499 paths per second, 6.31× the vectorized NumPy baseline of 43,196. Timings covered simulation only.',
       sections: [
         {
-          title: 'Risk modeling',
-          text: 'Using Yahoo Finance equity and ETF data to investigate correlated Monte Carlo scenarios, with historical backtesting planned against realized portfolio losses.',
+          title: '1. Modeling portfolio losses',
+          text: 'Estimated the covariance matrix for GLD, IWM, QQQ, SPY and TLT from 4,232 days of returns. Used Cholesky decomposition to generate correlated daily returns across one million Monte Carlo paths, with 20% allocated to each ETF over 252 trading days. The 95% Value at Risk (VaR) was 8.38%. The worst 5% of outcomes averaged a loss of 12.745% (expected shortfall).',
         },
         {
-          title: 'Machine learning research',
-          text: 'Investigating whether Python-trained volatility and covariance forecasts improve risk estimates compared with classical historical estimators, with integration into the C++ simulation pipeline.',
-        },
-        {
-          title: 'Performance engineering',
-          text: 'Focusing on simulation throughput through multithreading, thread-local random-number generation, cache-aware layouts, and SIMD vectorization. Planned Google Benchmark measurements compare sequential and parallel execution, scaling, latency, and numerical consistency; no speedup results are claimed yet.',
-        },
-        {
-          title: 'About the preview',
-          text: 'The animated scenario fan is an illustrative Monte Carlo visualization, not measured engine output or a live risk forecast.',
+          title: '2. Optimizing the C++ simulators',
+          text: 'Developed four C++20 simulators, reusing small buffers to reduce allocations and latency. Profiling the second version showed that random number generation and normal sampling accounted for 62.6% of runtime. Switched to the Ziggurat algorithm for faster sampling, then split independent paths across workers. Each worker used a dedicated random number generator and wrote to a separate slice of the results array.',
         },
       ],
-      github: '',
-      live: '',
+      github: 'https://github.com/hariskhawja/risk-recon/blob/main/README.md',
+      live: 'https://hariskhawja.github.io/risk-recon/',
       real: true,
     },
     {
